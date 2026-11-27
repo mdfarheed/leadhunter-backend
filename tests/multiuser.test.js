@@ -233,3 +233,13 @@ test('settings: profile exposes sender city + name; a user can set them; role is
   await call(settingsCtl.update, { body: { profile: { city: 'Mathura', developerName: 'Rahul K', role: 'admin' } }, user: u });
   assert.strictEqual(u.city, 'Mathura'); assert.strictEqual(u.developerName, 'Rahul K'); assert.strictEqual(u.role, 'user');
 });
+
+test('settings: portfolio link is saved per user (https added if missing) and can be cleared', async () => {
+  reset();
+  const u = await User.create({ name: 'Rahul', email: 'p@x.com', password: 'Secret123', role: 'user', city: 'Agra' });
+  assert.strictEqual((await call(settingsCtl.get, { user: u })).body.profile.portfolioUrl, '');
+  const r = await call(settingsCtl.update, { body: { profile: { portfolioUrl: 'rahul.dev/work' } }, user: u });
+  assert.strictEqual(u.portfolioUrl, 'https://rahul.dev/work'); assert.strictEqual(r.body.profile.portfolioUrl, 'https://rahul.dev/work');
+  await call(settingsCtl.update, { body: { profile: { portfolioUrl: '' } }, user: u });
+  assert.strictEqual(u.portfolioUrl, '');
+});

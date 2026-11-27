@@ -35,6 +35,8 @@ exports.create = asyncHandler(async (req, res) => {
     lead.lastContactedAt = new Date();
     lead.contactCount += 1;
     if (lead.status === 'New') lead.status = 'Contacted';
+    // The message went out on WhatsApp, so the number clearly has WhatsApp: no manual status change needed any more.
+    if (lead.whatsappStatus !== 'available') lead.whatsappStatus = 'available';
     if (nextFollowUpAt) lead.nextFollowUpAt = new Date(nextFollowUpAt);
     text = text || 'Marked as contacted';
   } else if (type === 'follow_up_set') {

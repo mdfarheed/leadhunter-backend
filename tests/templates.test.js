@@ -8,7 +8,7 @@ const { planSeed, isEmptyPlan, sha256 } = require('../utils/templateSeedPlan');
 const legacy = require('../utils/legacyTemplateHashes.json');
 
 const CATEGORIES = ['General Business', 'School', 'College', 'Hospital', 'Clinic', 'Dental Clinic', 'Salon', 'Beauty Parlour', 'Restaurant', 'Hotel', 'Real Estate', 'E-commerce', 'Follow-up', 'Custom'];
-const vars = { businessName: 'Sharma Clinic', category: 'Clinic', city: 'Etah', developerName: 'Farheed', myCity: 'Etah' };
+const vars = { businessName: 'Sharma Clinic', category: 'Clinic', city: 'Etah', developerName: 'Farheed', myCity: 'Etah', portfolioLink: 'https://farheed.dev' };
 
 test('all 14 categories have exactly five default templates, one default each', () => {
   assert.strictEqual(TEMPLATES.length, 70);
@@ -27,8 +27,10 @@ test('placeholders are supported and render fully; greeting uses {{businessName}
     assert.ok(!/\{\{|\}\}/.test(text), `${t.seedKey} unresolved placeholder`);
     assert.deepStrictEqual(missing, [], t.seedKey);
     assert.ok(text.startsWith('Namaste Sharma Clinic,'), t.seedKey);
-    assert.ok(text.includes('Regards,\nFarheed\nWeb Development & Digital Solutions'), t.seedKey);
-    assert.ok(text.includes('Main Etah se hoon, mera naam Farheed hai.'), `${t.seedKey} intro`);
+    assert.ok(text.includes('Regards,\nFarheed\nWebsite & App Development'), t.seedKey);
+    assert.ok(/website|app/i.test(text) && /\bhum\b/i.test(text), `${t.seedKey} should say that we build websites/apps`);
+    assert.ok(text.includes('Hamare kaam ke examples: https://farheed.dev'), `${t.seedKey} portfolio link`);
+    assert.ok(!/catalog design|catalogue design/i.test(text), t.seedKey);
     assert.ok(t.body.length <= 4000);
   }
   assert.ok(PLACEHOLDERS.includes('businessName'));
@@ -39,17 +41,18 @@ test('templates avoid forbidden greetings and risky claims', () => {
 });
 test('every template ends with the YES / STOP question, right before the signature', () => {
   for (const t of TEMPLATES) {
-    assert.match(t.body, /Agar aap interested hain, to "YES" bol dijiye\. Agar aapko is tarah ke messages nahi chahiye, to "STOP" type kar dijiye\.\n\nRegards,\n\{\{developerName\}\}\nWeb Development & Digital Solutions$/, t.seedKey);
+    assert.match(t.body, /Interested hain to "YES" reply karein\. Is tarah ke messages nahi chahiye to "STOP" likh dein\.\n\nRegards,\n\{\{developerName\}\}\nWebsite & App Development$/, t.seedKey);
+    assert.ok(t.body.includes('{{portfolioLink}}'), `${t.seedKey} portfolio link placeholder`);
+    assert.ok(t.body.length < 650, `${t.seedKey} should stay short (${t.body.length})`);
   }
 });
-test('the sender intro is dynamic per user: own city + own name, never the lead\'s city, and nothing is hard-coded', () => {
-  for (const t of TEMPLATES) assert.ok(!/Etah|Farheed/.test(t.body), `${t.seedKey} has a hard-coded city/name`);
+test('templates do not mention the sender city (big-city targeting) and the portfolio link comes from the sender profile', () => {
+  for (const t of TEMPLATES) assert.ok(!/Etah|Farheed|\{\{myCity\}\}|se hoon/.test(t.body), `${t.seedKey} has a hard-coded city/name or sender city`);
   const body = TEMPLATES.find((t) => t.seedKey === 'salon-1').body;
-  const agra = renderTemplate(body, { ...vars, myCity: 'Agra', developerName: 'Rahul', city: 'Delhi' }).text; // sender in Agra, lead in Delhi
-  assert.ok(agra.includes('Main Agra se hoon, mera naam Rahul hai.') && agra.includes('Regards,\nRahul\n'));
-  assert.ok(!agra.includes('Main Delhi se hoon'));
+  const r = renderTemplate(body, { ...vars, developerName: 'Rahul', portfolioLink: 'https://rahul.dev' }).text;
+  assert.ok(r.includes('Hamare kaam ke examples: https://rahul.dev') && r.includes('Regards,\nRahul\n'));
   const missing = renderTemplate(body, { businessName: 'X', developerName: 'Rahul' });
-  assert.deepStrictEqual(missing.missing, ['myCity']); assert.ok(missing.text.includes('[your city]'));
+  assert.deepStrictEqual(missing.missing, ['portfolioLink']); assert.ok(missing.text.includes('[your portfolio link]'));
 });
 test('missing placeholder values fall back to neutral text (no Sir/Madam)', () => {
   const r = renderTemplate('Namaste {{businessName}} {{ownerName}}', {});

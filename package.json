@@ -11,6 +11,7 @@
     "seed": "node scripts/seed.js",
     "test": "node --test tests/utils.test.js tests/compliance.test.js tests/templates.test.js tests/api-flow.test.js tests/multiuser.test.js",
     "seed:templates": "node scripts/seedProfessionalTemplates.js",
+    "seed:templates:update": "node scripts/seedProfessionalTemplates.js --overwrite-starters",
     "migrate:users": "node scripts/migrateUsers.js"
   },
   "engines": {

@@ -96,7 +96,7 @@ test('"Do Not Contact" status still blocks contact; the Lead has no consent / ve
 });
 
 // ---- contact tracking ----
-test('contactCount / lastContactedAt change only when the admin confirms "contacted"', async () => {
+test('contactCount / lastContactedAt change only when the admin confirms "contacted" (and WhatsApp status becomes available)', async () => {
   reset();
   const id = (await create(mk())).body.data._id;
   let l = (await call(leads.get, { params: { id } })).body.data;
@@ -105,7 +105,7 @@ test('contactCount / lastContactedAt change only when the admin confirms "contac
   assert.strictEqual(done.status, 201);
   l = (await call(leads.get, { params: { id } })).body.data;
   assert.strictEqual(l.contactCount, 1); assert.ok(l.lastContactedAt); assert.strictEqual(l.status, 'Contacted');
-  assert.strictEqual(l.whatsappStatus, 'unknown');
+  assert.strictEqual(l.whatsappStatus, 'available'); // confirming a sent message flips the WhatsApp status automatically
 });
 
 // ---- template rotation endpoints ----

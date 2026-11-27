@@ -5,9 +5,12 @@ const { env } = require('../config/env');
 const { isConfigured } = require('../services/googlePlaces');
 const { getPreferences, savePreferences, getUsage } = require('../services/settingsService');
 
+// "mysite.com" -> "https://mysite.com"; empty stays empty (clears the link).
+const normalizeUrl = (v) => { const s = String(v || '').trim(); if (!s) return ''; return /^https?:\/\//i.test(s) ? s : `https://${s}`; };
+
 async function payload(user) {
   return {
-    profile: { name: user.name, email: user.email, developerName: user.developerName || user.name, city: user.city, role: user.role },
+    profile: { name: user.name, email: user.email, developerName: user.developerName || user.name, city: user.city, portfolioUrl: user.portfolioUrl || '', role: user.role },
     preferences: await getPreferences(user),
     google: { configured: isConfigured(), strictStorage: env.googleStrictStorage }, // never includes the key
     usage: await getUsage(user),
@@ -21,6 +24,7 @@ exports.update = asyncHandler(async (req, res) => {
   if (profile) {
     if (profile.email && profile.email !== req.user.email && (await User.exists({ email: profile.email }))) throw new ApiError(409, 'Email already in use');
     ['name', 'email', 'developerName', 'city'].forEach((k) => { if (profile[k] !== undefined) req.user[k] = profile[k]; });
+    if (profile.portfolioUrl !== undefined) req.user.portfolioUrl = normalizeUrl(profile.portfolioUrl);
     await req.user.save();
   }
   if (preferences) {

@@ -127,6 +127,8 @@ exports.categoryUpdate = [mongoId(), ...exports.category.slice(0, -1), validate]
 
 exports.settingsUpdate = [
   optStr('profile.name', 100), body('profile.email').optional().isEmail().normalizeEmail(), optStr('profile.developerName', 100), optStr('profile.city', 100),
+  body('profile.portfolioUrl').optional({ nullable: true, checkFalsy: true }).isString().trim().isLength({ max: 300 }).withMessage('Portfolio link is too long')
+    .custom((v) => { try { const u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); if (!u.hostname.includes('.')) throw new Error('x'); return true; } catch { throw new Error('Enter a valid portfolio link, e.g. https://yoursite.com'); } }),
   body('preferences.defaultCountryCode').optional().matches(/^\d{1,4}$/).withMessage('Country code must be digits'),
   optStr('preferences.defaultCountry', 100), optStr('preferences.defaultState', 100), optStr('preferences.defaultCity', 100),
   body('preferences.defaultTemplateId').optional({ nullable: true, checkFalsy: true }).isMongoId(),

@@ -1,10 +1,11 @@
-const PLACEHOLDERS = ['businessName', 'category', 'city', 'ownerName', 'developerName', 'myCity'];
+const PLACEHOLDERS = ['businessName', 'category', 'city', 'ownerName', 'developerName', 'myCity', 'portfolioLink'];
 const FALLBACKS = {
   businessName: 'Team',
   category: 'business',
   city: 'aapka shehar',
   ownerName: 'Team',
   developerName: '[Your Name]',
+  portfolioLink: '[your portfolio link]', // the SENDER's portfolio (Settings -> Profile)
   myCity: '[your city]', // the SENDER's own city (Settings -> Profile); never the lead's city
 };
 
